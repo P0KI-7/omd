@@ -34,27 +34,29 @@ class CountVectorizer:
         else:
             raise ValueError('corpus пустой!')
 
+        return self
+
     def transform(self, corpus):
         if not self._vocabulary:
             raise RuntimeError('CountVectorizer не обучен')
 
-        ans = []
+        matrix = []
 
         for text in corpus:
             if text.strip() == '':
-                ans.append([])
+                matrix.append([0] * len(self._vocabulary))
                 continue
 
-            tek_ans = [0] * len(self._vocabulary)
+            row = [0] * len(self._vocabulary)
             for word in self.tokenize(text):
                 if word in self._vocabulary:
-                    tek_ans[self._vocabulary[word]] += 1
-            ans.append(tek_ans)
+                    row[self._vocabulary[word]] += 1
+            matrix.append(row)
 
-        return ans
+        return matrix
 
     def get_feature_names(self):
-        return [token for token in self._vocabulary.keys()]
+        return [token for token, index in sorted(self._vocabulary.items(), key=lambda item: item[1])]
 
     def fit_transform(self, corpus):
         self.fit(corpus)
@@ -70,9 +72,7 @@ class CountVectorizer:
 
     @vocabulary.setter
     def vocabulary(self, value):
-        self._vocabulary = value
-
-
+        self._vocabulary = value.copy()
 
     def to_dict(self):
         state = {
@@ -91,35 +91,30 @@ class CountVectorizer:
         return temp
 
 
-
 class BinaryVectorizer(CountVectorizer):
-
 
     def transform(self, corpus):
         if not self._vocabulary:
             raise RuntimeError('CountVectorizer не обучен')
 
-        ans = []
+        matrix = []
 
         for text in corpus:
             if text.strip() == '':
-                ans.append([])
+                matrix.append([0] * len(self._vocabulary))
                 continue
 
-            tek_ans = [0] * len(self._vocabulary)
-            set_text = self.tokenize(text)
+            row = [0] * len(self._vocabulary)
 
-            if len(set_text) < len(self._vocabulary):
-                for word in set_text:
-                    if word in self._vocabulary:
-                        tek_ans[self._vocabulary[word]] = 1
-            else:
-                for key in self._vocabulary.keys():
-                    if key in set_text:
-                        tek_ans[self._vocabulary[key]] = 1
-            ans.append(tek_ans)
+            for word in self.tokenize(text):
+                index = self._vocabulary.get(word)
+                if index is not None:
+                    row[index] = 1
 
-        return ans
+            matrix.append(row)
+
+        return matrix
+
 
 class TfidfVectorizer(CountVectorizer):
     def __init__(self, lowercase=True, ngram_size=1, use_idf=True):
@@ -133,14 +128,14 @@ class TfidfVectorizer(CountVectorizer):
 
     def fit(self, corpus):
         new_vocabulary = {}
-        vocab_for_idf = {} # словарь частот
+        vocab_for_idf = {}  # словарь частот
         documents_count = len(corpus)
 
         for text in corpus:
             tokens = self.tokenize(text)
 
             for token in tokens:
-                if token not in new_vocabulary: # можно через add_word
+                if token not in new_vocabulary:  # можно через add_word
                     new_vocabulary[token] = len(new_vocabulary)
 
             for token in set(tokens):
@@ -180,7 +175,7 @@ class TfidfVectorizer(CountVectorizer):
         for text in corpus:
             tokens = self.tokenize(text)
             counts = [0] * size
-            known_words_count = 0 # общее число известных слов
+            known_words_count = 0  # общее число известных слов
 
             for token in tokens:
                 index = self._vocabulary.get(token)
@@ -216,6 +211,7 @@ class TfidfVectorizer(CountVectorizer):
             use_idf=config.get('use_idf', True),
 
         )
+
 
 class KeywordExtractor:
     def __init__(self, vectorizer, top_n=3):
@@ -255,6 +251,7 @@ class KeywordExtractor:
 
         return result
 
+
 # Обучающие сообщения
 TRAIN_CORPUS = [
     'Марс сигнал сигнал',
@@ -271,7 +268,7 @@ CHECK_CORPUS = [
 
 
 def demo():
-    print('=' * 70,'\n')
+    print('=' * 70, '\n')
     print('1. Веса TF-IDF')
 
     tfidf = TfidfVectorizer.from_config({})
@@ -289,7 +286,7 @@ def demo():
 
     print('idf после очистки:', tfidf.idf)
 
-    print('\n','=' * 70,'\n')
+    print('\n', '=' * 70, '\n')
     print('2. Настройки и новый fit()')
 
     tf = TfidfVectorizer.from_config({
@@ -316,7 +313,7 @@ def demo():
         tfidf.transform(["Марс Венера облака"])
     )
 
-    print('\n','=' * 70,'\n')
+    print('\n', '=' * 70, '\n')
     print('3. Ключевые слова')
 
     extractor = KeywordExtractor(tfidf, top_n=2)

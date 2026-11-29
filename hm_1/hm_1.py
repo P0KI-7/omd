@@ -39,9 +39,7 @@ def main():
 
     print('\n=================================\n')
 
-
     # 3.
-
     orders = [
         {"id": 1, "buyer": "anya", "status": "delivered", "amount": 900},
         {"id": 2, "buyer": "boris", "status": "returned", "amount": 4_500},
@@ -79,9 +77,7 @@ def main():
 
     print('\n=================================\n')
 
-
     # 5.
-
     reviews = [
         {"id": 1, "product": "Чехол", "stars": 5},
         {"id": 1, "product": "Чехол", "stars": 3},
@@ -110,7 +106,7 @@ def main():
 
     print('mean reviews:', mean_reviews)
     print('bad good with 2 reviews:', min((i for i in mean_reviews if len(grouped_reviews[i]) >= 2),
-                                        key=mean_reviews.get, default="не найдено"))
+                                          key=mean_reviews.get, default="не найдено"))
 
     count_bad_review = sum(1 if i['stars'] <= 2 else 0 for i in reviews)
 
