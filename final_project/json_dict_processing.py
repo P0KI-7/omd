@@ -13,21 +13,18 @@ def extract_nested_value(obj, keys):
 def process_dictionary_with_config(dictionary, config):
     """обрабатывает один словарь согласно словару-конфигу"""
     result = {}
-    for atritube, rule in config.items():
+    for atribute, rule in config.items():
         if isinstance(rule, tuple):
             path, func = rule
             raw = extract_nested_value(dictionary, path)
-            if raw is not None:
-                result[atritube] = func(raw)
+            result[atribute] = func(raw) if raw is not None else None
         else:
-            raw = extract_nested_value(dictionary, rule)
-            if raw is not None:
-                result[atritube] = raw
+            result[atribute] = extract_nested_value(dictionary, rule)
     return result
 
 
 def process_list_of_dicts_with_config(list_of_dicts, config):
-    """обрабатывает список словарей, эта функция нужна чтобы обработать список призов"""
+    """обрабатывает список словарей, эта функция обрабатывает список призов"""
     return [process_dictionary_with_config(d, config) for d in list_of_dicts]
 
 

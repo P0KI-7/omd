@@ -1,4 +1,5 @@
-from json_dict_processing import extract_nested_value, process_dictionary_with_config
+from json_dict_processing import extract_nested_value
+from json_dict_processing import process_dictionary_with_config
 
 
 def test_extract():
