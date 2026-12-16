@@ -29,3 +29,5 @@ __pycache__/
 # Файлы окружения с паролями
 .env
 .env.local
+
+.pytest_cache
